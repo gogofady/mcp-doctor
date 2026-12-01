@@ -66,6 +66,15 @@ try {
     isWin ? "mcp-doctor.cmd" : "mcp-doctor",
   );
 
+  // Also ensure the installed bin target can run even if a local tarball extracted 0644.
+  const installedBinTarget = path.join(tmpDir, "node_modules/@gogofady/mcp-doctor/dist/bin.js");
+  if (!isWin && fs.existsSync(installedBinTarget)) {
+    const mode = fs.statSync(installedBinTarget).mode & 0o777;
+    if ((mode & 0o111) === 0) {
+      throw new Error(`Installed bin target is not executable (mode=${mode.toString(8)})`);
+    }
+  }
+
   const versionOut = runCmd(binPath, ["--version"], tmpDir).trim();
   if (!/^\d+\.\d+\.\d+/.test(versionOut)) {
     throw new Error(`Unexpected --version output: ${versionOut}`);

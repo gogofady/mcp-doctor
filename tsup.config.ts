@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { defineConfig } from "tsup";
 
 export default defineConfig([
@@ -22,6 +23,11 @@ export default defineConfig([
     external: ["js-tiktoken"],
     banner: {
       js: "#!/usr/bin/env node",
+    },
+    onSuccess() {
+      if (fs.existsSync("dist/bin.js")) {
+        fs.chmodSync("dist/bin.js", 0o755);
+      }
     },
   },
 ]);
