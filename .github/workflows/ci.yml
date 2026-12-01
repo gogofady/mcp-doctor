@@ -61,34 +61,7 @@ jobs:
         run: npm run build
 
       - name: Verify npm pack and clean-temp CLI execution
-        shell: bash
-        run: |
-          set -euo pipefail
-          TARBALL="$(npm pack --silent | tail -n 1)"
-          ABS_TARBALL="$(pwd)/$TARBALL"
-          FIXTURE_SERVER="$(pwd)/test/fixtures/servers/healthy.mjs"
-          TMP_DIR="$(mktemp -d)"
-          trap 'rm -rf "$TMP_DIR"' EXIT
-
-          cat > "$TMP_DIR/mcp.json" <<EOF
-          {
-            "mcpServers": {
-              "healthy": {
-                "command": "node",
-                "args": ["$FIXTURE_SERVER"]
-              }
-            }
-          }
-          EOF
-
-          pushd "$TMP_DIR" >/dev/null
-          npm init -y >/dev/null 2>&1
-          npm install "$ABS_TARBALL" >/dev/null 2>&1
-          npx --no-install mcp-doctor --version
-          npx --no-install mcp-doctor scan --config "$TMP_DIR/mcp.json" --format json >/dev/null
-          npx --no-install mcp-doctor probe --yes --config "$TMP_DIR/mcp.json" --format markdown
-          popd >/dev/null
-          rm -f "$ABS_TARBALL"
+        run: npx tsx scripts/verify-pack.ts
 
   dependency-review:
     if: github.event_name == 'pull_request'
