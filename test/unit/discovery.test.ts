@@ -35,10 +35,19 @@ describe("discovery", () => {
       const repoRoot = path.join(tmpRoot, "repo");
       const subDir = path.join(repoRoot, "packages", "app");
 
+      const claudeUserDir =
+        process.platform === "darwin"
+          ? path.join(fakeHome, "Library", "Application Support", "Claude")
+          : path.join(fakeAppData, "Claude");
+      const vscodeUserDir =
+        process.platform === "darwin"
+          ? path.join(fakeHome, "Library", "Application Support", "Code", "User")
+          : path.join(fakeAppData, "Code", "User");
+
       fs.mkdirSync(path.join(repoRoot, ".git"), { recursive: true });
       fs.mkdirSync(subDir, { recursive: true });
-      fs.mkdirSync(path.join(fakeAppData, "Claude"), { recursive: true });
-      fs.mkdirSync(path.join(fakeAppData, "Code", "User"), { recursive: true });
+      fs.mkdirSync(claudeUserDir, { recursive: true });
+      fs.mkdirSync(vscodeUserDir, { recursive: true });
       fs.mkdirSync(path.join(fakeHome, ".cursor"), { recursive: true });
       fs.mkdirSync(path.join(fakeHome, ".codeium", "windsurf"), { recursive: true });
       fs.mkdirSync(path.join(repoRoot, ".vscode"), { recursive: true });
@@ -50,7 +59,7 @@ describe("discovery", () => {
 
       // Claude Desktop (valid)
       fs.writeFileSync(
-        path.join(fakeAppData, "Claude", "claude_desktop_config.json"),
+        path.join(claudeUserDir, "claude_desktop_config.json"),
         JSON.stringify({
           mcpServers: {
             desktopSrv: { command: "node", args: ["srv.js"] },

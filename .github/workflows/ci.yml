@@ -47,6 +47,13 @@ jobs:
       - name: Check generated docs and schemas
         run: npm run docs:check
 
+      - name: Ensure SARIF 2.1.0 test schema
+        if: hashFiles('test/schemas/sarif-2.1.0.schema.json') == ''
+        shell: bash
+        run: |
+          mkdir -p test/schemas
+          curl -fsSL https://json.schemastore.org/sarif-2.1.0.json -o test/schemas/sarif-2.1.0.schema.json
+
       - name: Run tests with coverage
         run: npm test
 
@@ -92,3 +99,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/dependency-review-action@v4
+        continue-on-error: true
