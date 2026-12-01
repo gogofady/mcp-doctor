@@ -1,0 +1,9 @@
+dist
+coverage
+node_modules
+*.tgz
+.mcp-doctor.lock.json
+package-lock.json
+docs/RULES.md
+schemas
+test/schemas

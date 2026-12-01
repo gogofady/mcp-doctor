@@ -1,0 +1,88 @@
+{
+  "name": "@gogofady/mcp-doctor",
+  "version": "0.1.0",
+  "description": "Health, security, and context-cost checker for MCP servers. One command: npx mcp-doctor",
+  "license": "MIT",
+  "author": "George Fady Mikhail",
+  "type": "module",
+  "bin": {
+    "mcp-doctor": "./dist/bin.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "schemas",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gogofady/mcp-doctor.git"
+  },
+  "homepage": "https://github.com/gogofady/mcp-doctor#readme",
+  "bugs": {
+    "url": "https://github.com/gogofady/mcp-doctor/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "claude",
+    "claude-code",
+    "cli",
+    "security",
+    "linter",
+    "typescript",
+    "developer-tools",
+    "llm-tools"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest",
+    "docs:check": "tsx scripts/generate-docs.ts --check",
+    "docs:generate": "tsx scripts/generate-docs.ts",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "commander": "^15.1.0",
+    "jsonc-parser": "^3.3.1",
+    "picocolors": "^1.1.1",
+    "zod": "^4.3.6"
+  },
+  "optionalDependencies": {
+    "js-tiktoken": "^1.0.21"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.15.0",
+    "@vitest/coverage-v8": "^4.1.0",
+    "eslint": "^10.16.0",
+    "prettier": "^3.8.0",
+    "tsup": "^9.0.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^4.1.0"
+  }
+}
