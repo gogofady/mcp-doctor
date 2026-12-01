@@ -1,0 +1,25 @@
+name: False Positive Report
+description: Report a heuristic rule false positive so we can improve rule precision
+title: "[false-positive]: "
+labels: ["false-positive"]
+body:
+  - type: input
+    id: rule
+    attributes:
+      label: Rule ID
+      placeholder: "e.g. MCPD-SEC-002"
+    validations:
+      required: true
+  - type: textarea
+    id: sanitized-example
+    attributes:
+      label: Sanitized input that triggered the rule
+      description: Redact any real secrets, private URLs, or personal paths before submitting.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Why should this not be flagged?
+    validations:
+      required: true

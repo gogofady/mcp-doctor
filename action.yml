@@ -1,0 +1,101 @@
+name: "MCP Doctor"
+description: "Check MCP server configs and live tool definitions for context cost, security risks, and protocol health."
+author: "George Fady Mikhail"
+inputs:
+  config:
+    description: "Path to an MCP config file to scan (optional; auto-discovers if omitted)"
+    required: false
+    default: ""
+  mode:
+    description: "Run mode: 'scan' (static, zero execution) or 'probe' (live check)"
+    required: false
+    default: "scan"
+  fail-on:
+    description: "Severity threshold for failing the step (info|low|medium|high|critical)"
+    required: false
+    default: "high"
+  ignore:
+    description: "Comma-separated rule IDs to ignore"
+    required: false
+    default: ""
+  upload-sarif:
+    description: "Upload SARIF 2.1.0 results to GitHub Code Scanning"
+    required: false
+    default: "true"
+  version:
+    description: "npm package version of @gogofady/mcp-doctor to run (default: latest)"
+    required: false
+    default: "latest"
+outputs:
+  sarif-file:
+    description: "Path to the generated SARIF 2.1.0 file"
+    value: ${{ steps.run.outputs.sarif-file }}
+  json-file:
+    description: "Path to the generated JSON report file"
+    value: ${{ steps.run.outputs.json-file }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run mcp-doctor
+      id: run
+      shell: bash
+      run: |
+        set +e
+        PKG="@gogofady/mcp-doctor@${{ inputs.version }}"
+        if [ -f "${{ github.action_path }}/dist/bin.js" ]; then
+          CMD=(node "${{ github.action_path }}/dist/bin.js")
+        else
+          CMD=(npx --yes "$PKG")
+        fi
+
+        ARGS=()
+        if [ "${{ inputs.mode }}" = "probe" ]; then
+          ARGS+=(probe --yes)
+        else
+          ARGS+=(scan)
+        fi
+        if [ -n "${{ inputs.config }}" ]; then
+          ARGS+=(--config "${{ inputs.config }}")
+        fi
+        if [ -n "${{ inputs.fail-on }}" ]; then
+          ARGS+=(--fail-on "${{ inputs.fail-on }}")
+        fi
+        if [ -n "${{ inputs.ignore }}" ]; then
+          IFS=',' read -ra RULES <<< "${{ inputs.ignore }}"
+          for r in "${RULES[@]}"; do
+            ARGS+=(--ignore "$r")
+          done
+        fi
+
+        SARIF_OUT="${RUNNER_TEMP}/mcp-doctor.sarif"
+        JSON_OUT="${RUNNER_TEMP}/mcp-doctor.json"
+        MD_OUT="${RUNNER_TEMP}/mcp-doctor.md"
+
+        "${CMD[@]}" "${ARGS[@]}" --format sarif --output "$SARIF_OUT"
+        STATUS=$?
+        "${CMD[@]}" "${ARGS[@]}" --format json --output "$JSON_OUT" >/dev/null 2>&1 || true
+        "${CMD[@]}" "${ARGS[@]}" --format markdown --output "$MD_OUT" >/dev/null 2>&1 || true
+
+        if [ -f "$MD_OUT" ]; then
+          cat "$MD_OUT" >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+        echo "sarif-file=$SARIF_OUT" >> "$GITHUB_OUTPUT"
+        echo "json-file=$JSON_OUT" >> "$GITHUB_OUTPUT"
+        echo "exit-code=$STATUS" >> "$GITHUB_OUTPUT"
+
+    - name: Upload SARIF to GitHub Code Scanning
+      if: inputs.upload-sarif == 'true' && hashFiles(steps.run.outputs.sarif-file) != ''
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: ${{ steps.run.outputs.sarif-file }}
+      continue-on-error: true
+
+    - name: Enforce mcp-doctor exit code
+      shell: bash
+      run: |
+        EXIT_CODE="${{ steps.run.outputs.exit-code }}"
+        if [ "$EXIT_CODE" != "0" ] && [ "$EXIT_CODE" != "3" ]; then
+          exit "$EXIT_CODE"
+        fi
