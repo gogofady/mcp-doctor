@@ -213,7 +213,6 @@ async function withTimeout<T>(
       onTimeout();
       reject(new Error(`Timed out after ${timeoutMs}ms`));
     }, timeoutMs);
-    timer.unref();
   });
 
   try {
@@ -523,13 +522,20 @@ export async function probeServer(
     };
   } finally {
     const pid = capturedPid ?? stdioTransport?.pid ?? null;
+    let closeTimer: NodeJS.Timeout | undefined;
     try {
       await Promise.race([
         client.close(),
-        new Promise((resolve) => setTimeout(resolve, 1000).unref()),
+        new Promise<void>((resolve) => {
+          closeTimer = setTimeout(resolve, 1000);
+        }),
       ]);
     } catch {
       // Ignore close error during cleanup.
+    } finally {
+      if (closeTimer) {
+        clearTimeout(closeTimer);
+      }
     }
     if (pid) {
       await killProcessTree(pid);

@@ -46,6 +46,15 @@ function trySignal(targetPid: number, signal: NodeJS.Signals): void {
   }
 }
 
+function isPosixPidAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Forcefully terminates a process and all of its descendants across Windows and POSIX platforms.
  */
@@ -72,10 +81,11 @@ export async function killProcessTree(pid: number): Promise<void> {
     trySignal(target, "SIGTERM");
   }
 
-  await new Promise((resolve) => setTimeout(resolve, 150).unref());
-
-  trySignal(-pid, "SIGKILL");
-  for (const target of targets) {
-    trySignal(target, "SIGKILL");
+  if (targets.some(isPosixPidAlive)) {
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    trySignal(-pid, "SIGKILL");
+    for (const target of targets) {
+      trySignal(target, "SIGKILL");
+    }
   }
 }
