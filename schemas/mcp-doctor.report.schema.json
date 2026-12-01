@@ -1,0 +1,541 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "tool": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "const": "mcp-doctor"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "generatedAt": {
+      "type": "string"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "scan",
+        "probe",
+        "lint",
+        "snapshot"
+      ]
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "serversDiscovered": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "serversProbed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "totalFindings": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "bySeverity": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "info",
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ]
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "required": [
+            "info",
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "failOn": {
+          "type": "string",
+          "enum": [
+            "info",
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "failed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "serversDiscovered",
+        "serversProbed",
+        "totalFindings",
+        "bySeverity",
+        "failOn",
+        "failed"
+      ],
+      "additionalProperties": false
+    },
+    "discovery": {
+      "type": "object",
+      "properties": {
+        "scannedFiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "client": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "malformed",
+                  "empty"
+                ]
+              },
+              "serverCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "path",
+              "client",
+              "status",
+              "serverCount"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "parseErrors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "client": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "line": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "column": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "path",
+              "client",
+              "message",
+              "line",
+              "column"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "servers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "client": {
+                "type": "string"
+              },
+              "sourceFile": {
+                "type": "string"
+              },
+              "jsonPath": {
+                "type": "string"
+              },
+              "transport": {
+                "type": "string",
+                "enum": [
+                  "stdio",
+                  "http",
+                  "sse"
+                ]
+              },
+              "command": {
+                "type": "string"
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "env": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "url": {
+                "type": "string"
+              },
+              "headers": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "disabled": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "client",
+              "sourceFile",
+              "jsonPath",
+              "transport"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "scannedFiles",
+        "parseErrors",
+        "servers"
+      ],
+      "additionalProperties": false
+    },
+    "tokenFootprint": {
+      "type": "object",
+      "properties": {
+        "isEstimate": {
+          "type": "boolean",
+          "const": true
+        },
+        "tokenizer": {
+          "type": "string",
+          "enum": [
+            "heuristic",
+            "tiktoken"
+          ]
+        },
+        "marginOfErrorNote": {
+          "type": "string"
+        },
+        "contextWindow": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "totalEstimatedTokens": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "percentOfContextWindow": {
+          "type": "number",
+          "minimum": 0
+        },
+        "liveDataAvailable": {
+          "type": "boolean"
+        },
+        "servers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "serverId": {
+                "type": "string"
+              },
+              "serverName": {
+                "type": "string"
+              },
+              "client": {
+                "type": "string"
+              },
+              "toolCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "estimatedTokens": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "percentOfContextWindow": {
+                "type": "number",
+                "minimum": 0
+              },
+              "largestTool": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "tokens": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "name",
+                  "tokens"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "serverId",
+              "serverName",
+              "client",
+              "toolCount",
+              "estimatedTokens",
+              "percentOfContextWindow"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "topTools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "serverId": {
+                "type": "string"
+              },
+              "serverName": {
+                "type": "string"
+              },
+              "toolName": {
+                "type": "string"
+              },
+              "tokens": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "chars": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "serverId",
+              "serverName",
+              "toolName",
+              "tokens",
+              "chars"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "recommendations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "serverName": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "potentialTokenSavings": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "message",
+              "potentialTokenSavings"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "isEstimate",
+        "tokenizer",
+        "marginOfErrorNote",
+        "contextWindow",
+        "totalEstimatedTokens",
+        "percentOfContextWindow",
+        "liveDataAvailable",
+        "servers",
+        "topTools",
+        "recommendations"
+      ],
+      "additionalProperties": false
+    },
+    "probes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ruleId": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "info",
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ]
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "context",
+              "security",
+              "health",
+              "config"
+            ]
+          },
+          "server": {
+            "type": "string"
+          },
+          "client": {
+            "type": "string"
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "jsonPath": {
+                "type": "string"
+              },
+              "tool": {
+                "type": "string"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "column": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "message": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "remediation": {
+            "type": "string"
+          },
+          "docs": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ruleId",
+          "severity",
+          "confidence",
+          "category",
+          "location",
+          "message",
+          "remediation",
+          "docs"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "tool",
+    "generatedAt",
+    "mode",
+    "summary",
+    "discovery",
+    "tokenFootprint",
+    "probes",
+    "findings"
+  ],
+  "additionalProperties": false,
+  "title": "mcp-doctor report",
+  "description": "JSON output schema (schemaVersion 1.0.0) for mcp-doctor"
+}

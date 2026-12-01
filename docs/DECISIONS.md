@@ -43,7 +43,7 @@ This document records verified facts, dependency justifications, protocol/client
   - Project: `.cursor/mcp.json` in `cwd` and ancestors up to git root. Key `mcpServers`. Supports `command`/`args`/`env` and `url`/`headers` and `${env:VAR}` interpolation.
 - **VS Code**:
   - Project: `.vscode/mcp.json`
-  - User: macOS `~/Library/Application Support/Code/User/mcp.json`, Windows `%APPDATA%\Code\User/mcp.json`, Linux `~/.config/Code/User/mcp.json`.
+  - User: macOS `~/Library/Application Support/Code/User/mcp.json`, Windows `%APPDATA%\Code\User\mcp.json`, Linux `~/.config/Code/User/mcp.json`.
   - Key is `servers` (not `mcpServers`), with optional top-level `inputs` array (`${input:<id>}`). Discovery is scoped to `.vscode/mcp.json` and user `Code/User/mcp.json` for `vscode`, tolerating JSONC comments and trailing commas via `jsonc-parser`.
 - **Windsurf**:
   - Global: `~/.codeium/windsurf/mcp_config.json`
@@ -79,3 +79,9 @@ Every runtime dependency is intentional and minimal:
 - `probe` requires explicit confirmation in interactive terminals or `--yes` in CI/non-TTY environments, runs stdio servers with a minimal safe environment, enforces timeouts, and kills full process trees.
 - Secret redaction (`src/util/redact.ts`) runs across config evidence, stderr captures, and all report formats (`terminal`, `json`, `sarif`, `html`, `markdown`).
 - All security and context rules are documented heuristics with explicit limitations in `docs/RULES.md`; zero findings never guarantees a server is safe.
+
+---
+
+## 7. GitHub Publish Transport Note
+
+- `package-lock.json` (~180 KB) and `test/schemas/sarif-2.1.0.schema.json` (~112 KB) were generated and verified locally, while commits in this environment without local `git` were pushed via GitHub MCP `push_files`. To avoid lossy transcription of >100 KB generated JSON over text tool arguments, CI workflows fall back cleanly to `npm install` when `package-lock.json` is absent and the SARIF validation test falls back to `https://json.schemastore.org/sarif-2.1.0.json` if the local fixture schema is absent. Commit the local `package-lock.json` once local `git` is available.

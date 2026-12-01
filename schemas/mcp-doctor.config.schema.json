@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "contextWindow": {
+      "default": 200000,
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "tokenizer": {
+      "default": "heuristic",
+      "type": "string",
+      "enum": [
+        "heuristic",
+        "tiktoken"
+      ]
+    },
+    "failOn": {
+      "type": "string",
+      "enum": [
+        "info",
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "budgets": {
+      "default": {
+        "maxTokensPerServer": 4000,
+        "maxTotalTokens": 15000,
+        "maxTokensPerTool": 1000,
+        "maxToolsPerServer": 25
+      },
+      "type": "object",
+      "properties": {
+        "maxTokensPerServer": {
+          "default": 4000,
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "maxTotalTokens": {
+          "default": 15000,
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "maxTokensPerTool": {
+          "default": 1000,
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "maxToolsPerServer": {
+          "default": 25,
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "maxTokensPerServer",
+        "maxTotalTokens",
+        "maxTokensPerTool",
+        "maxToolsPerServer"
+      ],
+      "additionalProperties": false
+    },
+    "thresholds": {
+      "default": {
+        "slowConnectMs": 3000,
+        "slowListMs": 2000,
+        "minToolDescriptionChars": 10,
+        "duplicateSimilarity": 0.75
+      },
+      "type": "object",
+      "properties": {
+        "slowConnectMs": {
+          "default": 3000,
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "slowListMs": {
+          "default": 2000,
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "minToolDescriptionChars": {
+          "default": 10,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "duplicateSimilarity": {
+          "default": 0.75,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "slowConnectMs",
+        "slowListMs",
+        "minToolDescriptionChars",
+        "duplicateSimilarity"
+      ],
+      "additionalProperties": false
+    },
+    "severityOverrides": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "enum": [
+          "info",
+          "low",
+          "medium",
+          "high",
+          "critical"
+        ]
+      }
+    },
+    "ignoredRules": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "ignoredServers": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "servers": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "allowedUnpinned": {
+            "type": "boolean"
+          },
+          "allowInsecure": {
+            "type": "boolean"
+          },
+          "maxTokens": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "ignoredRules": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "envAllowlist": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "contextWindow",
+    "tokenizer",
+    "budgets",
+    "thresholds",
+    "severityOverrides",
+    "ignoredRules",
+    "ignoredServers",
+    "servers"
+  ],
+  "additionalProperties": false,
+  "title": "mcp-doctor configuration",
+  "description": "Configuration schema for .mcp-doctor.json"
+}
