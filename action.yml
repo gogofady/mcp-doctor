@@ -1,4 +1,4 @@
-name: "MCP Doctor"
+name: "MCP Doctor free"
 description: "Check MCP server configs and live tool definitions for context cost, security risks, and protocol health."
 author: "George Fady Mikhail"
 inputs:
