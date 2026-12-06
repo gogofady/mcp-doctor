@@ -1,14 +1,89 @@
-// Matches ANSI CSI, OSC, DCS/PM/APC, and single-char ESC sequences (multi-char branches must precede Fe/Fp fallback).
-const ANSI_ESCAPE_RE =
-  // eslint-disable-next-line no-control-regex
-  /[\u001B\u009B](?:\[[0-?]*[ -/]*[@-~]|\][^\u0007\u001B]*(?:\u0007|\u001B\\)|[PX^_][^\u001B]*\u001B\\|[@-Z\\-_])/g;
-
 // Zero-width, bidirectional overrides, and invisible formatting chars.
 const INVISIBLE_FORMAT_RE = /[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g;
 
 // C0/C1 control characters excluding tab (\u0009), LF (\u000A), CR (\u000D).
 // eslint-disable-next-line no-control-regex
 const CONTROL_CHARS_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g;
+
+function findEscOrBellTerminator(input: string, start: number): number {
+  for (let i = start; i < input.length; i++) {
+    const ch = input.charCodeAt(i);
+    if (ch === 0x07) {
+      return i + 1;
+    }
+    if (ch === 0x1b && input.charCodeAt(i + 1) === 0x5c) {
+      return i + 2;
+    }
+  }
+  return -1;
+}
+
+function findStringTerminator(input: string, start: number): number {
+  for (let i = start; i < input.length; i++) {
+    if (input.charCodeAt(i) === 0x1b && input.charCodeAt(i + 1) === 0x5c) {
+      return i + 2;
+    }
+  }
+  return -1;
+}
+
+/**
+ * Single-pass O(n) parser stripping ANSI CSI, OSC, DCS/SOS/PM/APC, and Fe/Fp sequences
+ * without regex backtracking risk.
+ */
+function stripAnsiEscapeSequences(input: string): string {
+  let out = "";
+  let i = 0;
+  while (i < input.length) {
+    const code = input.charCodeAt(i);
+    if (code !== 0x1b && code !== 0x9b) {
+      out += input.charAt(i);
+      i++;
+      continue;
+    }
+
+    const next = input.charCodeAt(i + 1);
+    if (next === 0x5b) {
+      let j = i + 2;
+      while (j < input.length && input.charCodeAt(j) >= 0x30 && input.charCodeAt(j) <= 0x3f) {
+        j++;
+      }
+      while (j < input.length && input.charCodeAt(j) >= 0x20 && input.charCodeAt(j) <= 0x2f) {
+        j++;
+      }
+      const finalCode = input.charCodeAt(j);
+      if (finalCode >= 0x40 && finalCode <= 0x7e) {
+        i = j + 1;
+        continue;
+      }
+    }
+
+    if (next === 0x5d) {
+      const end = findEscOrBellTerminator(input, i + 2);
+      if (end !== -1) {
+        i = end;
+        continue;
+      }
+    }
+
+    if (next === 0x50 || next === 0x58 || next === 0x5e || next === 0x5f) {
+      const end = findStringTerminator(input, i + 2);
+      if (end !== -1) {
+        i = end;
+        continue;
+      }
+    }
+
+    if ((next >= 0x40 && next <= 0x5a) || (next >= 0x5c && next <= 0x5f)) {
+      i += 2;
+      continue;
+    }
+
+    out += input.charAt(i);
+    i++;
+  }
+  return out;
+}
 
 /**
  * Removes Unicode tag characters (U+E0000..U+E007F) which are invisible ASCII mirrors.
@@ -29,7 +104,7 @@ function stripUnicodeTagChars(input: string): string {
  * Strips terminal escape sequences, control characters, bidi overrides, and invisible tag characters.
  */
 export function stripAnsiAndControls(input: string, preserveNewlines = false): string {
-  let cleaned = input.replace(ANSI_ESCAPE_RE, "");
+  let cleaned = stripAnsiEscapeSequences(input);
   cleaned = stripUnicodeTagChars(cleaned);
   cleaned = cleaned.replace(INVISIBLE_FORMAT_RE, "");
   cleaned = cleaned.replace(CONTROL_CHARS_RE, "");

@@ -4,25 +4,39 @@ import os from "node:os";
 import path from "node:path";
 
 const isWin = process.platform === "win32";
-const npmExe = isWin ? "npm.cmd" : "npm";
 const repoRoot = process.cwd();
 const fixtureServer = path.resolve(repoRoot, "test/fixtures/servers/healthy.mjs");
+const npmCliJs = path.join(path.dirname(process.execPath), "node_modules/npm/bin/npm-cli.js");
 
-function quoteWinArg(arg: string): string {
-  return /[\s"]/.test(arg) ? `"${arg.replaceAll('"', '\\"')}"` : arg;
-}
-
-function runCmd(cmd: string, args: string[], cwd: string): string {
-  if (isWin) {
-    const commandLine = [quoteWinArg(cmd), ...args.map(quoteWinArg)].join(" ");
-    return execFileSync(process.env.ComSpec ?? "cmd.exe", ["/d", "/s", "/c", commandLine], {
+function runNpm(args: string[], cwd: string): string {
+  if (isWin && fs.existsSync(npmCliJs)) {
+    return execFileSync(process.execPath, [npmCliJs, ...args], {
       cwd,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
-      windowsVerbatimArguments: true,
     });
   }
-  return execFileSync(cmd, args, {
+  return execFileSync(isWin ? "npm.cmd" : "npm", args, {
+    cwd,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+}
+
+function runInstalledCli(
+  binPath: string,
+  installedBinTarget: string,
+  args: string[],
+  cwd: string,
+): string {
+  if (isWin) {
+    return execFileSync(process.execPath, [installedBinTarget, ...args], {
+      cwd,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+  }
+  return execFileSync(binPath, args, {
     cwd,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
@@ -33,7 +47,7 @@ let currentStep = "init";
 
 try {
   currentStep = "npm-pack";
-  const packOut = runCmd(npmExe, ["pack", "--silent"], repoRoot).trim();
+  const packOut = runNpm(["pack", "--silent"], repoRoot).trim();
   const tarballName = packOut.split(/\r?\n/).pop()?.trim() ?? "";
   if (!tarballName.endsWith(".tgz")) {
     throw new Error(`Unexpected npm pack output: ${packOut}`);
@@ -62,9 +76,9 @@ try {
     );
 
     currentStep = "npm-init";
-    runCmd(npmExe, ["init", "-y"], tmpDir);
+    runNpm(["init", "-y"], tmpDir);
     currentStep = "npm-install-tarball";
-    runCmd(npmExe, ["install", absTarball], tmpDir);
+    runNpm(["install", absTarball], tmpDir);
 
     const binPath = path.join(
       tmpDir,
@@ -75,7 +89,10 @@ try {
 
     currentStep = "check-bin-mode";
     const installedBinTarget = path.join(tmpDir, "node_modules/@gogofady/mcp-doctor/dist/bin.js");
-    if (!isWin && fs.existsSync(installedBinTarget)) {
+    if (!fs.existsSync(binPath) || !fs.existsSync(installedBinTarget)) {
+      throw new Error(`Missing installed CLI shim (${binPath}) or target (${installedBinTarget})`);
+    }
+    if (!isWin) {
       const mode = fs.statSync(installedBinTarget).mode & 0o777;
       if ((mode & 0o111) === 0) {
         throw new Error(`Installed bin target is not executable (mode=${mode.toString(8)})`);
@@ -83,14 +100,15 @@ try {
     }
 
     currentStep = "cli-version";
-    const versionOut = runCmd(binPath, ["--version"], tmpDir).trim();
+    const versionOut = runInstalledCli(binPath, installedBinTarget, ["--version"], tmpDir).trim();
     if (!/^\d+\.\d+\.\d+/.test(versionOut)) {
       throw new Error(`Unexpected --version output: ${versionOut}`);
     }
 
     currentStep = "cli-scan";
-    const scanJson = runCmd(
+    const scanJson = runInstalledCli(
       binPath,
+      installedBinTarget,
       ["scan", "--config", mcpConfigPath, "--format", "json"],
       tmpDir,
     );
@@ -100,8 +118,9 @@ try {
     }
 
     currentStep = "cli-probe";
-    const probeMd = runCmd(
+    const probeMd = runInstalledCli(
       binPath,
+      installedBinTarget,
       ["probe", "--yes", "--config", mcpConfigPath, "--format", "markdown"],
       tmpDir,
     );

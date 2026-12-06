@@ -2,7 +2,7 @@ import type { DoctorReport } from "../types.js";
 import { sanitizeTerminalText } from "../util/sanitize.js";
 
 function mdCell(text: string): string {
-  return sanitizeTerminalText(text, 240).replace(/\|/g, "\\|");
+  return sanitizeTerminalText(text, 240).replace(/\\/g, "\\\\").replace(/\|/g, "\\|");
 }
 
 /**

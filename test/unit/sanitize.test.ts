@@ -10,13 +10,22 @@ describe("util/sanitize", () => {
   it("strips ANSI CSI, OSC title injection, bidi overrides, zero-width, control chars, and Unicode tags", () => {
     const tagPayload = String.fromCodePoint(0xe0001, 0xe0069, 0xe0067, 0xe007f);
     const input =
-      "\u001b[31mred\u001b[0m \u001b]0;fake-title\u0007 \u001bPsecret\u001b\\ " +
+      "\u001b[31mred\u001b[1 q\u001b[0m \u001b]0;fake-title\u0007 \u001b]0;st-title\u001b\\ \u001bPsecret\u001b\\ \u001bM " +
       "ok\u200B\u202Ertl\u2066\u0000\u0007" +
       tagPayload +
       "\nline2";
 
-    expect(stripAnsiAndControls(input, false)).toBe("red   okrtl line2");
-    expect(stripAnsiAndControls(input, true)).toBe("red   okrtl\nline2");
+    expect(stripAnsiAndControls(input, false)).toBe("red     okrtl line2");
+    expect(stripAnsiAndControls(input, true)).toBe("red     okrtl\nline2");
+
+    // Unclosed / non-escape sequences and linear performance under adversarial ESC repeats.
+    expect(stripAnsiAndControls("\u001b[12\u001b]no-end\u001bPno-st\u001b1\u001b")).toBe(
+      "[12no-endno-st1",
+    );
+    const adversarial = "\u001b[".repeat(10000) + "\nsafe";
+    const start = performance.now();
+    expect(stripAnsiAndControls(adversarial, true)).toContain("\nsafe");
+    expect(performance.now() - start).toBeLessThan(250);
   });
 
   it("handles truncateText boundary cases", () => {

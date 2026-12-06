@@ -287,6 +287,24 @@ describe("reports, schemas, and security output hardening", () => {
       formatTerminalReport({ ...cleanReport, findings: [] }, { color: false, quiet: false }),
     ).toContain("No findings reported.");
     expect(formatMarkdownReport({ ...cleanReport, findings: [] })).toContain("Static scan only");
+    const escMd = formatMarkdownReport({
+      ...cleanReport,
+      findings: [
+        {
+          ruleId: "MCPD-SEC-007",
+          severity: "high",
+          confidence: "high",
+          category: "security",
+          server: "srv\\a|b",
+          location: {},
+          message: "backslash\\and|pipe",
+          remediation: "Fix",
+          docs: "docs/RULES.md#mcpd-sec-007",
+        },
+      ],
+    });
+    expect(escMd).toContain("srv\\\\a\\|b");
+    expect(escMd).toContain("backslash\\\\and\\|pipe");
     expect(formatHtmlReport({ ...cleanReport, findings: [] })).toContain("No findings.");
     expect(formatSarifReport(cleanReport)).toContain("MCPD-HLT-009");
   });
