@@ -1,6 +1,6 @@
 {
   "name": "@gogofady/mcp-doctor",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Health, security, and context-cost checker for MCP servers. One command: npx mcp-doctor",
   "license": "MIT",
   "author": "George Fady Mikhail",

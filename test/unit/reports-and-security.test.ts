@@ -207,7 +207,7 @@ describe("reports, schemas, and security output hardening", () => {
     expect(formatReport(report, "markdown")).toBe(outputs.markdown);
     expect(formatReport(report, "terminal", { color: false })).toContain("mcp-doctor");
     expect(generateReportJsonSchema()).toHaveProperty("properties");
-    expect(publicApi.PACKAGE_VERSION).toBe("0.1.0");
+    expect(publicApi.PACKAGE_VERSION).toBe("0.1.1");
   });
 
   it("renders empty static reports and all severity badges cleanly", () => {

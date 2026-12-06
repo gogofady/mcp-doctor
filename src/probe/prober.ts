@@ -349,7 +349,7 @@ export async function probeServer(
 
   const { transport, observed } = wrapTransport(innerTransport);
   const client = new Client(
-    { name: "mcp-doctor", version: options.clientVersion ?? "0.1.0" },
+    { name: "mcp-doctor", version: options.clientVersion ?? "0.1.1" },
     { capabilities: {} },
   );
 

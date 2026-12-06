@@ -22,7 +22,7 @@ import type {
   TokenizerMode,
 } from "./types.js";
 
-export const PACKAGE_VERSION = "0.1.0";
+export const PACKAGE_VERSION = "0.1.1";
 
 export interface RunDoctorOptions {
   mode: DoctorReport["mode"];
